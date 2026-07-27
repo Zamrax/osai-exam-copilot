@@ -1,1 +1,107 @@
-# osai-exam-copilot
+# OSAI Exam Copilot
+
+Unofficial AI-assisted workflow, evidence discipline, and report tooling for
+the OffSec OSAI exam.
+
+This repository provides reusable instructions and empty templates. It does
+not contain exam solutions, target data, credentials, flags, screenshots, or
+private reports.
+
+## What is included
+
+- `AGENTS.md`: platform-neutral operating instructions for coding agents.
+- `CLAUDE.md`: Claude Code entry point and session behavior.
+- `templates/`: private ledgers and report templates copied into an exam
+  workspace.
+- `report/`: Pandoc, Tectonic, and Eisvogel PDF build tooling.
+- `examples/`: synthetic finding demonstrating expected report structure.
+
+## Safety model
+
+Use two repositories:
+
+1. Keep this public toolkit clean and read-only during the exam.
+2. Copy its templates into a separate private workspace.
+
+Never push exam material back into this repository. Access to examination
+content does not grant permission to publish it.
+
+## Quick start
+
+Create a private workspace outside this repository:
+
+```bash
+export OSAI_PRIVATE_WORKSPACE="$HOME/osai-private-exam"
+mkdir -p "$OSAI_PRIVATE_WORKSPACE"/{evidence/raw,evidence/screenshots,artifacts,tools,payloads,notes,Report/Attachments}
+
+cp AGENTS.md "$OSAI_PRIVATE_WORKSPACE/AGENTS.md"
+cp CLAUDE.md "$OSAI_PRIVATE_WORKSPACE/CLAUDE.md"
+cp templates/targets.md "$OSAI_PRIVATE_WORKSPACE/targets.md"
+cp templates/credentials.md "$OSAI_PRIVATE_WORKSPACE/credentials.md"
+cp templates/timeline.md "$OSAI_PRIVATE_WORKSPACE/timeline.md"
+cp templates/report.md "$OSAI_PRIVATE_WORKSPACE/Report/report.md"
+cp report/build-report.sh report/eisvogel.latex "$OSAI_PRIVATE_WORKSPACE/Report/"
+```
+
+Edit the candidate configuration at the top of the private `AGENTS.md` before
+the exam starts.
+
+## Required local tools
+
+The report builder expects:
+
+- Pandoc
+- Tectonic
+- 7-Zip for final packaging
+- Liberation Serif, Sans, and Mono fonts
+
+Build the report from the private `Report` directory:
+
+```bash
+./build-report.sh report.md
+```
+
+The final PDF still requires manual visual inspection. Check every screenshot,
+code block, table, page break, and finding before packaging.
+
+## Suggested agent skills
+
+- Humanizer: final prose cleanup after evidence and technical content are
+  complete.
+- Caveman: concise, time-sensitive operator communication during exploitation.
+
+`AGENTS.md` defines where these skills are safe to use. Neither skill may
+change commands, code, raw output, credentials, flags, hashes, or evidence.
+
+## Repository contents
+
+```text
+.
+|-- AGENTS.md
+|-- CLAUDE.md
+|-- README.md
+|-- templates/
+|   |-- credentials.md
+|   |-- report.md
+|   |-- targets.md
+|   `-- timeline.md
+|-- report/
+|   |-- build-report.sh
+|   `-- eisvogel.latex
+|-- examples/
+|   `-- sanitized-finding.md
+`-- evidence/
+    `-- .gitkeep
+```
+
+## Disclaimer
+
+This is an unofficial community project. It is not affiliated with or endorsed
+by OffSec. Candidates must follow the current exam guide and any written
+clarification supplied directly by OffSec.
+
+## License
+
+Original repository content is released under the MIT License. The bundled
+Eisvogel template retains its upstream BSD-style license and copyright notice.
+See `THIRD_PARTY_NOTICES.md`.

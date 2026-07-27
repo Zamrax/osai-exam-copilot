@@ -1,0 +1,49 @@
+# Private exam state
+/targets.md
+/credentials.md
+/timeline.md
+
+# Evidence and downloaded artifacts
+evidence/*
+!evidence/.gitkeep
+artifacts/
+payloads/
+tools/private/
+Attachments/
+
+# Live and generated reports
+/report.md
+/report.pdf
+OSAI-*-Exam-Report.pdf
+OSAI-*-Exam-Report.7z
+*.7z
+
+# Secrets and offensive artifacts
+*.key
+*.pem
+*.pfx
+*.p12
+*.crt
+*.kirbi
+*.ccache
+*.pcap
+*.pcapng
+*.sqlite
+*.db
+
+# Environment and editor state
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+
+# Report build intermediates
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
