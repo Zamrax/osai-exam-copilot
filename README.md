@@ -66,9 +66,10 @@ code block, table, page break, and finding before packaging.
 
 ## Suggested agent skills
 
-- Humanizer: final prose cleanup after evidence and technical content are
-  complete.
-- Caveman: concise, time-sensitive operator communication during exploitation.
+- [Humanizer](https://github.com/blader/humanizer): final prose cleanup after
+  evidence and technical content are complete.
+- [Caveman](https://github.com/juliusbrussee/caveman): concise, time-sensitive
+  operator communication during exploitation.
 
 `AGENTS.md` defines where these skills are safe to use. Neither skill may
 change commands, code, raw output, credentials, flags, hashes, or evidence.
