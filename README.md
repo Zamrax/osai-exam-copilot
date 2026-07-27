@@ -46,6 +46,35 @@ cp report/build-report.sh report/eisvogel.latex "$OSAI_PRIVATE_WORKSPACE/Report/
 Edit the candidate configuration at the top of the private `AGENTS.md` before
 the exam starts.
 
+## Model and agent compatibility
+
+Models and agent runtimes change constantly. Re-evaluate the available models
+before each exam instead of treating any recommendation as permanent. During
+the exam that produced this workflow, Codex with **GPT-5.6 SOL** was the
+primary operator and performed best for this use case. Claude Code with a
+capable Claude model is also a practical option, as are other agents that can
+reliably edit files, preserve long-running state, and follow project-level
+instructions.
+
+`AGENTS.md` is the canonical, platform-neutral instruction set. Place its full
+contents in the project instruction file that the selected agent reads most
+reliably. Do not assume that every agent automatically discovers or follows an
+`AGENTS.md` reference.
+
+| Agent | Preferred project instruction file |
+|---|---|
+| Codex | `AGENTS.md` |
+| Claude Code | `CLAUDE.md` |
+| Gemini CLI | `GEMINI.md` |
+| GitHub Copilot | `.github/copilot-instructions.md` |
+| Other agents | The tool's documented repository-level instruction file |
+
+For example, when preparing a private Claude Code workspace, merge the full
+contents of `AGENTS.md` into `CLAUDE.md`. The supplied `CLAUDE.md` is a concise
+entry point, but copying the complete rules into the native file is safer for
+a time-limited exam. Keep one canonical source and repeat this synchronization
+after changing the rules so the files do not drift.
+
 ## Required local tools
 
 The report builder expects:
