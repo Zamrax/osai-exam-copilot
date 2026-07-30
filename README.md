@@ -3,9 +3,13 @@
 Unofficial AI-assisted workflow, evidence discipline, and report tooling for
 the OffSec OSAI exam.
 
-This repository provides reusable instructions and empty templates. It does
-not contain exam solutions, target data, credentials, flags, screenshots, or
-private reports.
+I originally built this workflow for my own OSAI exam. It worked well enough
+that I decided to clean up the reusable parts and share them with anyone else
+preparing for the exam.
+
+The repository contains the instructions, empty templates, and report tooling
+from that setup. It does not contain exam solutions, target data, credentials,
+flags, screenshots, or private reports.
 
 ## What is included
 
@@ -126,7 +130,8 @@ change commands, code, raw output, credentials, flags, hashes, or evidence.
 
 ## Disclaimer
 
-This is an unofficial community project. It is not affiliated with or endorsed
+This is my personal, unofficial project, shared with the community in case the
+workflow is useful to other candidates. It is not affiliated with or endorsed
 by OffSec. Candidates must follow the current exam guide and any written
 clarification supplied directly by OffSec.
 
