@@ -15,8 +15,9 @@ flags, screenshots, or private reports.
 
 - `AGENTS.md`: platform-neutral operating instructions for coding agents.
 - `CLAUDE.md`: Claude Code entry point and session behavior.
-- `templates/`: private ledgers and report templates copied into an exam
-  workspace.
+- `templates/`: private ledgers, report templates, and operator notes copied
+  into an exam workspace.
+- `tools/`: workstation bootstrap, evidence capture, and deadline helpers.
 - `report/`: Pandoc, Tectonic, and Eisvogel PDF build tooling.
 - `examples/`: synthetic finding demonstrating expected report structure.
 
@@ -36,19 +37,42 @@ Create a private workspace outside this repository:
 
 ```bash
 export OSAI_PRIVATE_WORKSPACE="$HOME/osai-private-exam"
-mkdir -p "$OSAI_PRIVATE_WORKSPACE"/{evidence/raw,evidence/screenshots,artifacts,tools,payloads,notes,Report/Attachments}
+mkdir -p "$OSAI_PRIVATE_WORKSPACE"/{evidence/{raw,screenshots,passive-recon,active-recon,agent-attack},artifacts,tools,payloads,notes,Report/Attachments}
 
 cp AGENTS.md "$OSAI_PRIVATE_WORKSPACE/AGENTS.md"
 cp CLAUDE.md "$OSAI_PRIVATE_WORKSPACE/CLAUDE.md"
+cp .env.example "$OSAI_PRIVATE_WORKSPACE/.env"
+cp -R tools/* "$OSAI_PRIVATE_WORKSPACE/tools/"
 cp templates/targets.md "$OSAI_PRIVATE_WORKSPACE/targets.md"
 cp templates/credentials.md "$OSAI_PRIVATE_WORKSPACE/credentials.md"
 cp templates/timeline.md "$OSAI_PRIVATE_WORKSPACE/timeline.md"
+cp templates/notes/* "$OSAI_PRIVATE_WORKSPACE/notes/"
 cp templates/report.md "$OSAI_PRIVATE_WORKSPACE/Report/report.md"
 cp report/build-report.sh report/eisvogel.latex "$OSAI_PRIVATE_WORKSPACE/Report/"
+chmod +x "$OSAI_PRIVATE_WORKSPACE"/tools/*.sh "$OSAI_PRIVATE_WORKSPACE"/tools/*.py "$OSAI_PRIVATE_WORKSPACE/Report/build-report.sh"
+pip3 install -r "$OSAI_PRIVATE_WORKSPACE/tools/requirements.txt"
 ```
 
-Edit the candidate configuration at the top of the private `AGENTS.md` before
-the exam starts.
+Edit the candidate configuration at the top of the private `AGENTS.md` and `.env`
+before the exam starts. Then load the workstation helpers:
+
+```bash
+source "$OSAI_PRIVATE_WORKSPACE/tools/bootstrap.sh"
+osai-preflight
+```
+
+## Workstation tools
+
+The `tools/` directory provides evidence capture and report packaging helpers:
+
+- `bootstrap.sh` — environment exports, pre-flight checks, helper functions
+- `osai-run` — transcript + terminal-style PNG for non-interactive commands
+- `capture-evidence.py` — PNG renderer used by `osai-run`
+- `deadline-reminder.sh` — time remaining until submission
+- `generate-sample-screenshots.sh` — synthetic PNGs for local testing
+
+See `tools/README.md` for the full function list. Set `OSAI_KIT_ROOT` in `.env`
+when integrating an external course toolkit for recon scripts.
 
 ## Model and agent compatibility
 
@@ -114,11 +138,23 @@ change commands, code, raw output, credentials, flags, hashes, or evidence.
 |-- AGENTS.md
 |-- CLAUDE.md
 |-- README.md
+|-- .env.example
 |-- templates/
 |   |-- credentials.md
 |   |-- report.md
 |   |-- targets.md
-|   `-- timeline.md
+|   |-- timeline.md
+|   `-- notes/
+|       |-- workflow.md
+|       `-- screenshot-checklist.md
+|-- tools/
+|   |-- bootstrap.sh
+|   |-- osai-run.sh
+|   |-- capture-evidence.py
+|   |-- deadline-reminder.sh
+|   |-- generate-sample-screenshots.sh
+|   |-- requirements.txt
+|   `-- README.md
 |-- report/
 |   |-- build-report.sh
 |   `-- eisvogel.latex

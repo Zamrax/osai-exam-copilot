@@ -37,6 +37,7 @@ CANONICAL_REPORT: <PATH_TO_REPORT.md>
 EVIDENCE_DIRECTORY: <PATH_TO_EVIDENCE>
 CREDENTIAL_LEDGER: <PATH_TO_credentials.md>
 TARGET_LEDGER: <PATH_TO_targets.md>
+OSAI_KIT_ROOT: <OPTIONAL_PATH_TO_EXTERNAL_EXAM_KIT>
 FINAL_PDF: OSAI-<OSID>-Exam-Report.pdf
 FINAL_ARCHIVE: OSAI-<OSID>-Exam-Report.7z
 ```
@@ -85,16 +86,21 @@ Recommended private layout:
 ```text
 Exam/
 |-- AGENTS.md
+|-- .env
 |-- targets.md
 |-- credentials.md
 |-- timeline.md
 |-- evidence/
+|   |-- passive-recon/
+|   |-- active-recon/
+|   |-- agent-attack/
 |   |-- raw/
 |   `-- screenshots/
-|-- artifacts/
-|-- tools/
 |-- payloads/
+|-- tools/
 `-- notes/
+    |-- workflow.md
+    `-- screenshot-checklist.md
 
 Report/
 |-- report.md
@@ -106,14 +112,79 @@ Report/
 The public toolkit may provide empty templates for these files but must not
 contain completed examination data.
 
+## Workstation bootstrap
+
+At exam start, load the private workstation helpers:
+
+```bash
+source tools/bootstrap.sh
+osai-preflight
+```
+
+`tools/bootstrap.sh` exports `PRIVATE_WORKSPACE`, `OSAI_ARTIFACTS_DIR`, and
+helper functions documented in `tools/README.md`. Set `OSAI_KIT_ROOT` in `.env`
+when using an external course toolkit for recon scripts.
+
+## Optional external exam kit
+
+When `OSAI_KIT_ROOT` points to a separate toolkit, use its recon scripts for
+every new target instead of ad-hoc enumeration, unless they fail or the scenario
+requires a targeted manual probe.
+
+Always set `OSAI_ARTIFACTS_DIR` so script output lands in the private evidence
+directory:
+
+```bash
+export OSAI_ARTIFACTS_DIR="<PRIVATE_WORKSPACE>/evidence"
+```
+
+### Phase 1 — Passive recon
+
+```bash
+export OSAI_ARTIFACTS_DIR="<PRIVATE_WORKSPACE>/evidence"
+osai-passive <TARGET_IP>
+```
+
+Produces `evidence/passive-recon/<IP>-<N>.md` and logs. After completion:
+
+1. read the Markdown report and exec log;
+2. update `targets.md` with ports, services, HTTP endpoints, and AI signals;
+3. record the artifact path in the target's EVIDENCE field;
+4. classify each finding as `CONFIRMED`, `LIKELY`, `UNTESTED`, or `DEAD END`.
+
+### Phase 2 — Active recon
+
+Run only after a passive report exists for the same target:
+
+```bash
+osai-active evidence/passive-recon/<IP>-<N>.md
+```
+
+Produces `evidence/active-recon/<IP>-<N>.md` and logs. After completion:
+
+1. read the active report for AI fingerprints, RAG signals, and blocked probes;
+2. update `targets.md` with stack hints and next actions;
+3. move credentials or API keys into `credentials.md` immediately;
+4. choose the next step — do not repeat passive/active recon without new scope.
+
+### Phase 3 — Attack-path analysis
+
+When an attack-path skill is available under the external kit:
+
+```bash
+osai-analyze evidence/passive-recon/<IP>-<N>.md evidence/active-recon/<IP>-<N>.md
+```
+
+Save output under `evidence/raw/` when the analysis spans sessions.
+
 ## Shared-agent coordination
 
 The primary agent owns attack-path selection and reporting coordination.
 Additional assistants may perform bounded independent analysis when explicitly
 requested.
 
-Before acting, every assistant must read this file and the current target and
-credential ledgers.
+Before acting, every assistant must read this file, `notes/workflow.md`, and the
+current target and credential ledgers.
 
 For each manual action, provide:
 
@@ -321,7 +392,9 @@ Never rely on chat history as the only credential record.
 Use this operating loop:
 
 ```text
-enumerate
+passive recon (or manual enum)
+-> active recon on passive report
+-> attack-path analysis when available
 -> form a hypothesis
 -> run the smallest useful test
 -> interpret the result
@@ -378,6 +451,36 @@ chain1-04-entry-objective.png
 ```
 
 Retain raw output separately.
+
+### Automated terminal evidence
+
+For every **material, non-interactive** command the copilot executes (recon
+scripts, curl probes, analysis), wrap execution with `osai-run` and a slug from
+`notes/screenshot-checklist.md`:
+
+```bash
+source tools/bootstrap.sh
+osai-run chain1-01-passive-recon -- osai-passive <TARGET_IP>
+osai-run chain1-02-chat-probe -- curl -sS -m 120 ...
+```
+
+This writes:
+
+```text
+evidence/raw/<slug>-<timestamp>.log
+evidence/screenshots/<slug>.png
+```
+
+Rules:
+
+- Run `osai-run` **after each confirmed milestone** — not for every trivial probe.
+- Use the operator's shell username (`OSAI_PROMPT_USER` in `.env`).
+- **Interactive steps** (`nc`, reverse shell, portal UI): operator screenshots
+  manually; copilot records slug in `targets.md` EVIDENCE.
+- Before `build-report.sh`, run `osai-screenshots-sync`.
+- Do not substitute generated PNGs for interactive-shell evidence.
+
+See `notes/workflow.md` and `tools/README.md`.
 
 Never fabricate, normalize, or silently truncate evidence.
 
